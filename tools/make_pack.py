@@ -771,62 +771,64 @@ box((9.4, 7.6, 7.7), (9.8, 9.6, 8.3), "string")                      # its loose
 GOO_GRENADE = elements
 
 # ---------------- geometry: tactical crowbar ----------------
-# A red crowbar standing upright (chisel end at the bottom, hooked claw at the top, centred on x = z = 8), with a
-# holographic sight (EXPS2 style) on top of the hook facing forward (+x, the way the claw points), a separate
-# flashlight taped across the back of the bar also facing forward, and our flashbang taped below it:
-# a shrunken copy of the flashbang model itself, so the two always match.
-def tex_crowbar_red():
-    im = tex_metal((186, 28, 32)); px = im.load()
-    for x, y in ((3, 6), (11, 9), (6, 13), (13, 3)):   # a few chips in the paint
-        px[x, y] = (150, 150, 158, 255)
-    return im
-def tex_reticle():
-    """Holographic sight glass: faint blue-green tint, with the EXPS-style reticle (a red ring around a red dot)."""
-    S = 64; im = Image.new("RGBA", (S, S), (150, 210, 200, 60)); d = ImageDraw.Draw(im)
-    d.ellipse((14, 14, 49, 49), outline=(255, 40, 40, 255), width=3)
-    d.ellipse((29, 29, 34, 34), fill=(255, 40, 40, 255))
-    d.rectangle((0, 0, S - 1, S - 1), outline=(150, 210, 200, 130), width=2)
-    return im
-def tex_glass_plain():
-    im = Image.new("RGBA", (16, 16), (150, 210, 200, 60)); px = im.load()
-    for x in range(16): px[x, 0] = px[x, 15] = (150, 210, 200, 130)
-    return im
+# A red crowbar in the Half-Life style, standing upright (chisel end at the bottom, hooked claw at the top, centred on
+# x = z = 8): one smooth bar with bevelled edges that curves over into a round gooseneck hook (claw pointing down on the
+# +x side, which is forward), a slight bend at the chisel end, worn steel at both tips. A separate flashlight is taped
+# across the back of the bar facing forward, and our flashbang is taped below it: a shrunken copy of the flashbang model.
 def tex_lens():
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.ellipse((0, 0, 15, 15), fill=(40, 40, 44, 255)); d.ellipse((2, 2, 13, 13), fill=(255, 248, 214, 255))
     d.ellipse((4, 4, 8, 8), fill=(255, 255, 255, 255))
     return im
-CROWBAR_TEX = {"red": tex_crowbar_red(), "steel": tex_metal((150, 154, 162)), "black": tex_metal((30, 30, 34)),
-               "tape": tex_banded((150, 150, 156), 4, 0.88, vertical=False), "reticle": tex_reticle(), "front_glass": tex_glass_plain(), "lens": tex_lens(),
-               "button": tex_metal((96, 98, 104), 0, edge=False),
+def tex_plain(c):
+    """One flat colour, no edge lines, so the bar's pieces run into each other without seams."""
+    return Image.new("RGBA", (16, 16), tuple(c) + (255,))
+CROWBAR_TEX = {"red": tex_plain((178, 30, 34)), "red_side": tex_plain((150, 24, 28)), "steel": tex_plain((168, 172, 180)),
+               "black": tex_metal((30, 30, 34)), "tape": tex_banded((150, 150, 156), 4, 0.88, vertical=False), "lens": tex_lens(),
                **{"fb_" + k: v for k, v in GRENADE_TEX.items()}}
 for k, im in CROWBAR_TEX.items(): im.save(path("assets", NS, "textures", "item", "tactical_crowbar", k + ".png"))
-FULL_UV.update({"reticle", "front_glass", "lens", "fb_hole"})
+FULL_UV.update({"lens", "fb_hole"})
 
 elements = []
-# the bar, with a flattened chisel end at the bottom
-box((7.6, -15.0, 7.4), (8.4, -13.6, 8.6), "steel")                  # chisel tip
-box((7.2, -13.6, 7.1), (8.8, -12.0, 8.9), "red")
-box((7.0, -12.0, 7.0), (9.0, 22.0, 9.0), "red")                     # the bar
-# the hooked claw at the top: leans over, runs across, then curls down to a split tip
-box((7.0, 21.6, 7.05), (9.0, 26.0, 8.95), "red", rot=("z", -22.5, (8, 22, 8)))
-box((9.0, 24.6, 7.0), (13.0, 26.6, 9.0), "red")
-box((12.2, 21.4, 7.05), (14.2, 25.6, 8.95), "red", rot=("z", 22.5, (13.2, 25.6, 8)))
-box((12.4, 19.8, 7.25), (13.4, 21.6, 8.75), "steel", rot=("z", 22.5, (13.2, 25.6, 8)))   # claw tips
-box((13.6, 20.0, 7.25), (14.5, 21.6, 8.75), "steel", rot=("z", 22.5, (13.2, 25.6, 8)))
-# an EXPS2-style holographic sight on top of the hook, looking forward (+x, the way the claw points): a boxy housing
-# with a thick hood, glass front and back, the ring-and-dot reticle, buttons at the back of the left side and a
-# quick-detach lever on the right side of the base
-box((9.0, 26.6, 6.6), (13.4, 27.6, 9.4), "black")                   # base
-box((9.4, 27.6, 6.6), (13.0, 30.0, 7.0), "black")                   # hood walls
-box((9.4, 27.6, 9.0), (13.0, 30.0, 9.4), "black")
-box((9.2, 30.0, 6.5), (13.2, 30.7, 9.5), "black")                   # thick hood top, overhanging a touch
-box((9.8, 27.6, 7.0), (9.9, 30.0, 9.0), "reticle")                  # rear glass: the reticle the user looks through
-box((12.6, 27.6, 7.0), (12.7, 30.0, 9.0), "front_glass")            # front glass
-for x0 in (9.3, 10.3):                                               # buttons, back of the left side
-    box((x0, 26.85, 6.45), (x0 + 0.7, 27.35, 6.6), "button")
-box((10.4, 26.75, 9.4), (12.4, 27.35, 9.7), "black")                # quick-detach lever, right side
-box((12.1, 26.75, 9.7), (12.4, 27.35, 10.2), "black")
+# The bar's cross-section: a core 2.0 wide (in the bend plane) by 1.4 deep, crossed with a slab 1.2 wide by 2.0 deep,
+# which reads as a bar with bevelled edges. The front and back (z) faces get a darker red so the shape reads.
+BAR_SIDES = {"north": "red_side", "south": "red_side"}
+def bar_piece(c, along, length, alpha, tex="red", width=2.0, depth=2.0, k=0):
+    """One stretch of bar centred on c (x, y), running along `along` ("y" or "x") before turning alpha degrees about z.
+    k staggers the depth a hair so neighbouring pieces never share a face plane."""
+    d = 0.02 * (k % 3)
+    sides = BAR_SIDES if tex == "red" else None
+    for w, dp in ((width, depth * 0.7), (width * 0.6, depth)):
+        hw, hl, hd = w / 2, length / 2, dp / 2 + d
+        if along == "y": frm, to = (c[0] - hw, c[1] - hl, 8 - hd), (c[0] + hw, c[1] + hl, 8 + hd)
+        else:            frm, to = (c[0] - hl, c[1] - hw, 8 - hd), (c[0] + hl, c[1] + hw, 8 + hd)
+        box(frm, to, tex, sides, ("z", alpha, (c[0], c[1], 8)) if alpha else None)
+        d += 0.01
+
+# the hook: a round arc about HC with radius HR, from the top of the shaft (angle 180) over to the claw
+HC, HR, STEP = (10.6, 21.4), 2.6, 22.5
+SEG = 2 * (HR + 1.0) * math.tan(math.radians(STEP / 2))     # long enough that the outside of the curve has no gaps
+# the shaft: straight, up to where the curve begins; its top ends on the curve's first joint
+SHAFT_TOP = HC[1] + SEG / 2
+bar_piece((8, (SHAFT_TOP - 12.2) / 2), "y", SHAFT_TOP + 12.2, 0)
+for i, th in enumerate([157.5 - STEP * n for n in range(9)]):    # 157.5 .. -22.5
+    a = th - 180                                             # direction of travel, as a turn of a vertical piece
+    turns = round(a / 90); beta = a - 90 * turns              # bring it into -45..45 by swapping the box's axes
+    cx, cy = HC[0] + HR * math.cos(math.radians(th)), HC[1] + HR * math.sin(math.radians(th))
+    flat = 2.0 if th > 0 else 1.7                             # the claw starts to flatten
+    bar_piece((cx, cy), "y" if turns % 2 == 0 else "x", SEG + 0.04, beta, width=flat, k=i)
+# the claw: flattened, worn steel, split down the middle into two prongs
+th = -33.75; cx, cy = HC[0] + HR * math.cos(math.radians(th)), HC[1] + HR * math.sin(math.radians(th))   # last joint
+dx, dy = -math.sqrt(0.5), -math.sqrt(0.5)                  # the way the claw points: down and back toward the shaft
+L = 2.2; mx, my = cx + dx * (L / 2 - 0.3), cy + dy * (L / 2 - 0.3)
+for z0, z1 in ((7.0, 7.85), (8.15, 9.0)):
+    box((mx - 0.6, my - L / 2, z0), (mx + 0.6, my + L / 2, z1), "steel", rot=("z", -45, (mx, my, 8)))
+# the chisel end: bends forward a little, flattens to a worn steel edge
+P = (8, -12.2)
+def chisel(y0, y1, w, dp, tex):
+    box((P[0] - w / 2, P[1] + y0, 8 - dp / 2), (P[0] + w / 2, P[1] + y1, 8 + dp / 2), tex, BAR_SIDES if tex == "red" else None, ("z", 22.5, (P[0], P[1], 8)))
+chisel(-1.8, 0.2, 2.0, 1.42, "red"); chisel(-1.8, 0.2, 1.22, 2.02, "red")
+chisel(-3.4, -1.8, 1.0, 2.0, "steel")
 # a separate flashlight lying across the back of the bar, pointing forward, held on with a band of tape
 round_prism_x(16.5, 10.1, 2.2, 5.0, 11.6, "black")                  # flashlight body
 round_prism_x(16.5, 10.1, 2.9, 11.6, 12.8, "black", {"east": "lens"})   # its head, the lens at the front
