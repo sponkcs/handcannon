@@ -280,7 +280,11 @@ def round_prism_x(cy, cz, diameter, x0, x1, tex, faces_tex=None):
     i = 0
     for rot in (None, ("x", 45, origin)):
         for hy, hz in ((r, w), (w, r)):
-            d# receiver: a chunky box with protective ears round the rear sight
+            d = 0.03 * i
+            box((x0 - d, cy - hy, cz - hz), (x1 + d, cy + hy, cz + hz), tex, faces_tex, rot)
+            i += 1
+
+# receiver: a chunky box with protective ears round the rear sight
 box((6.0, 8.4, 0.0), (10.0, 12.6, 15.0), "steel")
 box((6.6, 9.0, -1.0), (9.4, 12.2, 0.0), "steel")                     # front collar where the barrel screws in
 box((6.3, 12.6, 11.6), (7.3, 14.4, 14.4), "steel")                   # sight ears
@@ -768,7 +772,8 @@ GOO_GRENADE = elements
 
 # ---------------- geometry: tactical crowbar ----------------
 # A red crowbar standing upright (chisel end at the bottom, hooked claw at the top, centred on x = z = 8), with a
-# rail clamped near the top carrying a holographic sight and a flashlight, and our flashbang taped to its back:
+# holographic sight on top of the hook and a flashlight under the claw, both facing forward (+x, the way the claw
+# points), and our flashbang taped to its back:
 # a shrunken copy of the flashbang model itself, so the two always match.
 def tex_crowbar_red():
     im = tex_metal((186, 28, 32)); px = im.load()
@@ -803,18 +808,16 @@ box((9.0, 24.6, 7.0), (13.0, 26.6, 9.0), "red")
 box((12.2, 21.4, 7.05), (14.2, 25.6, 8.95), "red", rot=("z", 22.5, (13.2, 25.6, 8)))
 box((12.4, 19.8, 7.25), (13.4, 21.6, 8.75), "steel", rot=("z", 22.5, (13.2, 25.6, 8)))   # claw tips
 box((13.6, 20.0, 7.25), (14.5, 21.6, 8.75), "steel", rot=("z", 22.5, (13.2, 25.6, 8)))
-# a rail clamped to the bar near the top, a holographic sight on it and a flashlight under the sight
-box((6.6, 14.6, 6.6), (9.4, 15.4, 9.4), "black")                    # clamp rings round the bar
-box((6.6, 19.6, 6.6), (9.4, 20.4, 9.4), "black")
-box((4.6, 14.8, 7.2), (7.0, 20.2, 8.8), "black")                    # rail
-box((2.4, 18.2, 6.8), (4.6, 19.0, 9.2), "black")                    # sight: base
-box((2.0, 19.0, 6.8), (4.6, 21.8, 7.2), "black")                    # hood sides
-box((2.0, 19.0, 8.8), (4.6, 21.8, 9.2), "black")
-box((2.0, 21.8, 6.8), (4.6, 22.3, 9.2), "black")                    # hood top
-box((2.2, 19.05, 7.9), (4.4, 21.75, 8.1), "reticle")                # glass with the red dot
-round_rod(3.5, 8.0, 2.2, 12.0, 16.8, "black")                        # flashlight body
-round_rod(3.5, 8.0, 2.9, 16.8, 17.9, "black", {"up": "lens"})        # its head, the lens facing up the bar
-box((4.4, 13.0, 7.6), (4.7, 16.4, 8.4), "black")                    # flashlight clamp to the rail
+# a holographic sight on top of the hook, looking forward (the way the claw points, +x), and a flashlight clamped to
+# the bar just under the claw, pointing the same way
+box((9.4, 26.6, 6.8), (12.6, 27.3, 9.2), "black")                   # sight: base on top of the hook
+box((9.4, 27.3, 6.8), (12.6, 29.8, 7.2), "black")                   # hood sides
+box((9.4, 27.3, 8.8), (12.6, 29.8, 9.2), "black")
+box((9.4, 29.8, 6.8), (12.6, 30.3, 9.2), "black")                   # hood top
+box((10.9, 27.35, 7.25), (11.1, 29.75, 8.75), "reticle")            # glass with the red dot, facing forward
+box((6.6, 15.6, 6.6), (9.4, 17.4, 9.4), "black")                    # flashlight clamp round the bar
+round_prism_x(16.5, 8.0, 2.2, 9.2, 12.4, "black")                   # flashlight body, pointing forward
+round_prism_x(16.5, 8.0, 2.9, 12.4, 13.6, "black", {"east": "lens"})   # its head, the lens at the front
 # the flashbang, shrunk and taped to the back of the bar
 FB_SCALE, FB_AT = 0.45, (8.0, 3.0, 11.2)          # its bottom-centre sits here
 def place(v):
