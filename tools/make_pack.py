@@ -772,8 +772,8 @@ GOO_GRENADE = elements
 
 # ---------------- geometry: tactical crowbar ----------------
 # A red crowbar standing upright (chisel end at the bottom, hooked claw at the top, centred on x = z = 8), with a
-# holographic sight on top of the hook and a flashlight under the claw, both facing forward (+x, the way the claw
-# points), and our flashbang taped to its back:
+# holographic sight (EXPS2 style) on top of the hook facing forward (+x, the way the claw points), a separate
+# flashlight taped across the back of the bar also facing forward, and our flashbang taped below it:
 # a shrunken copy of the flashbang model itself, so the two always match.
 def tex_crowbar_red():
     im = tex_metal((186, 28, 32)); px = im.load()
@@ -781,9 +781,14 @@ def tex_crowbar_red():
         px[x, y] = (150, 150, 158, 255)
     return im
 def tex_reticle():
-    """The sight's glass: a faint blue-green tint with a red dot, see-through around it."""
-    im = Image.new("RGBA", (16, 16), (150, 210, 200, 70)); px = im.load()
-    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)): px[x, y] = (255, 40, 40, 255)
+    """Holographic sight glass: faint blue-green tint, with the EXPS-style reticle (a red ring around a red dot)."""
+    S = 64; im = Image.new("RGBA", (S, S), (150, 210, 200, 60)); d = ImageDraw.Draw(im)
+    d.ellipse((14, 14, 49, 49), outline=(255, 40, 40, 255), width=3)
+    d.ellipse((29, 29, 34, 34), fill=(255, 40, 40, 255))
+    d.rectangle((0, 0, S - 1, S - 1), outline=(150, 210, 200, 130), width=2)
+    return im
+def tex_glass_plain():
+    im = Image.new("RGBA", (16, 16), (150, 210, 200, 60)); px = im.load()
     for x in range(16): px[x, 0] = px[x, 15] = (150, 210, 200, 130)
     return im
 def tex_lens():
@@ -792,10 +797,11 @@ def tex_lens():
     d.ellipse((4, 4, 8, 8), fill=(255, 255, 255, 255))
     return im
 CROWBAR_TEX = {"red": tex_crowbar_red(), "steel": tex_metal((150, 154, 162)), "black": tex_metal((30, 30, 34)),
-               "tape": tex_banded((44, 44, 48), 3, 0.8, vertical=False), "reticle": tex_reticle(), "lens": tex_lens(),
+               "tape": tex_banded((150, 150, 156), 4, 0.88, vertical=False), "reticle": tex_reticle(), "front_glass": tex_glass_plain(), "lens": tex_lens(),
+               "button": tex_metal((96, 98, 104), 0, edge=False),
                **{"fb_" + k: v for k, v in GRENADE_TEX.items()}}
 for k, im in CROWBAR_TEX.items(): im.save(path("assets", NS, "textures", "item", "tactical_crowbar", k + ".png"))
-FULL_UV.update({"reticle", "lens", "fb_hole"})
+FULL_UV.update({"reticle", "front_glass", "lens", "fb_hole"})
 
 elements = []
 # the bar, with a flattened chisel end at the bottom
@@ -808,18 +814,29 @@ box((9.0, 24.6, 7.0), (13.0, 26.6, 9.0), "red")
 box((12.2, 21.4, 7.05), (14.2, 25.6, 8.95), "red", rot=("z", 22.5, (13.2, 25.6, 8)))
 box((12.4, 19.8, 7.25), (13.4, 21.6, 8.75), "steel", rot=("z", 22.5, (13.2, 25.6, 8)))   # claw tips
 box((13.6, 20.0, 7.25), (14.5, 21.6, 8.75), "steel", rot=("z", 22.5, (13.2, 25.6, 8)))
-# a holographic sight on top of the hook, looking forward (the way the claw points, +x), and a flashlight clamped to
-# the bar just under the claw, pointing the same way
-box((9.4, 26.6, 6.8), (12.6, 27.3, 9.2), "black")                   # sight: base on top of the hook
-box((9.4, 27.3, 6.8), (12.6, 29.8, 7.2), "black")                   # hood sides
-box((9.4, 27.3, 8.8), (12.6, 29.8, 9.2), "black")
-box((9.4, 29.8, 6.8), (12.6, 30.3, 9.2), "black")                   # hood top
-box((10.9, 27.35, 7.25), (11.1, 29.75, 8.75), "reticle")            # glass with the red dot, facing forward
-box((6.6, 15.6, 6.6), (9.4, 17.4, 9.4), "black")                    # flashlight clamp round the bar
-round_prism_x(16.5, 8.0, 2.2, 9.2, 12.4, "black")                   # flashlight body, pointing forward
-round_prism_x(16.5, 8.0, 2.9, 12.4, 13.6, "black", {"east": "lens"})   # its head, the lens at the front
+# an EXPS2-style holographic sight on top of the hook, looking forward (+x, the way the claw points): a boxy housing
+# with a thick hood, glass front and back, the ring-and-dot reticle, buttons at the back of the left side and a
+# quick-detach lever on the right side of the base
+box((9.0, 26.6, 6.6), (13.4, 27.6, 9.4), "black")                   # base
+box((9.4, 27.6, 6.6), (13.0, 30.0, 7.0), "black")                   # hood walls
+box((9.4, 27.6, 9.0), (13.0, 30.0, 9.4), "black")
+box((9.2, 30.0, 6.5), (13.2, 30.7, 9.5), "black")                   # thick hood top, overhanging a touch
+box((9.8, 27.6, 7.0), (9.9, 30.0, 9.0), "reticle")                  # rear glass: the reticle the user looks through
+box((12.6, 27.6, 7.0), (12.7, 30.0, 9.0), "front_glass")            # front glass
+for x0 in (9.3, 10.3):                                               # buttons, back of the left side
+    box((x0, 26.85, 6.45), (x0 + 0.7, 27.35, 6.6), "button")
+box((10.4, 26.75, 9.4), (12.4, 27.35, 9.7), "black")                # quick-detach lever, right side
+box((12.1, 26.75, 9.7), (12.4, 27.35, 10.2), "black")
+# a separate flashlight lying across the back of the bar, pointing forward, held on with a band of tape
+round_prism_x(16.5, 10.1, 2.2, 5.0, 11.6, "black")                  # flashlight body
+round_prism_x(16.5, 10.1, 2.9, 11.6, 12.8, "black", {"east": "lens"})   # its head, the lens at the front
+box((4.6, 15.9, 9.5), (5.0, 17.1, 10.7), "black")                   # tail cap
+box((6.8, 16.05, 6.8), (9.2, 16.95, 6.95), "tape")                  # the tape: round the front of the bar,
+box((6.65, 16.05, 6.95), (6.8, 16.95, 11.3), "tape")                # down both sides,
+box((9.2, 16.05, 6.95), (9.35, 16.95, 11.3), "tape")
+box((6.65, 16.05, 11.3), (9.35, 16.95, 11.45), "tape")              # and over the flashlight
 # the flashbang, shrunk and taped to the back of the bar
-FB_SCALE, FB_AT = 0.45, (8.0, 3.0, 11.2)          # its bottom-centre sits here
+FB_SCALE, FB_AT = 0.6, (8.0, 1.6, 11.2)           # its bottom-centre sits here
 def place(v):
     return [round(FB_AT[0] + (v[0] - 8) * FB_SCALE, 3), round(FB_AT[1] + v[1] * FB_SCALE, 3), round(FB_AT[2] + (v[2] - 8) * FB_SCALE, 3)]
 for e in GRENADE:
@@ -828,11 +845,11 @@ for e in GRENADE:
     if "rotation" in e:
         r = e["rotation"]; ne["rotation"] = {"axis": r["axis"], "angle": r["angle"], "origin": place(r["origin"])}
     elements.append(ne)
-for y0 in (4.4, 8.6):                                                # two bands of tape round bar and flashbang
+for y0 in (4.3, 7.9):                                                # two bands of tape round bar and flashbang
     box((6.8, y0, 6.8), (9.2, y0 + 0.7, 6.95), "tape")               # front of the bar
-    box((6.25, y0, 6.95), (6.4, y0 + 0.7, 12.75), "tape")            # sides
-    box((9.6, y0, 6.95), (9.75, y0 + 0.7, 12.75), "tape")
-    box((6.25, y0, 12.75), (9.75, y0 + 0.7, 12.9), "tape")           # round the back of the flashbang
+    box((6.15, y0, 6.95), (6.3, y0 + 0.7, 12.95), "tape")            # sides
+    box((9.7, y0, 6.95), (9.85, y0 + 0.7, 12.95), "tape")
+    box((6.15, y0, 12.95), (9.85, y0 + 0.7, 13.1), "tape")           # round the back of the flashbang
 for e in elements:   # the flashlight lens glows
     if any(f["texture"] == "#lens" for f in e["faces"].values()): e["light_emission"] = 10
 CROWBAR = elements
