@@ -25,7 +25,7 @@ person, third person, the inventory and item frames is the `DISPLAY` table near 
 change a rotation, nudge or scale, re-run the script and re-host the zip.
 
 ## Commands
-    /hc give [gun|tommy|shotgun|pala|goo|holy|flashbang|googrenade|bat] [player]   give a Hand Cannon (default), Tommy Gun, Double Barrel, Pala-Pistol, Goo Cannon, Holy Blade, Stun Grenade, Goo Grenade or Nail Bat (op)
+    /hc give [gun|tommy|shotgun|pala|goo|holy|flashbang|googrenade|crowbar|bat] [player]   give a Hand Cannon (default), Tommy Gun, Double Barrel, Pala-Pistol, Goo Cannon, Holy Blade, Stun Grenade, Goo Grenade, Tactical Crowbar or Nail Bat (op)
     /hc reload              reload config.yml (op)
     /hc pack [player]       resend the resource pack (op)
 Permission `handcannon.use` (everyone by default) is needed to fire.
@@ -75,6 +75,12 @@ A corked glass flask of goo, thrown like a snowball (one from the stack; they st
 and leaves a honey puddle about 3 blocks across in every direction for 8 seconds. Anything standing in it walks at a
 quarter of its usual speed and can barely jump until it wades out; it does no damage. Settings are under
 `goo-grenade:`.
+
+## Tactical Crowbar
+A red crowbar with a rail clamped near the top carrying a holographic sight and a flashlight (its lens glows), and a
+flashbang taped to its back (a small copy of the Flashbang's own model). A melee weapon: 10 damage (five hearts) per
+full-strength hit, about an axe's swing speed, with a metal clang on every hit. Damage and speed are stamped on each
+crowbar when it is given (`crowbar:` in `config.yml`). `/hc give crowbar`.
 
 ## Nail Bat
 Left-click is a normal hit: 10 damage (five hearts) at full strength, a bit under one swing a second.

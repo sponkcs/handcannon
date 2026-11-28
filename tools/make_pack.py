@@ -766,6 +766,74 @@ box((6.6, 9.0, 6.6), (9.4, 9.6, 9.4), "string")                      # string ti
 box((9.4, 7.6, 7.7), (9.8, 9.6, 8.3), "string")                      # its loose end
 GOO_GRENADE = elements
 
+# ---------------- geometry: tactical crowbar ----------------
+# A red crowbar standing upright (chisel end at the bottom, hooked claw at the top, centred on x = z = 8), with a
+# rail clamped near the top carrying a holographic sight and a flashlight, and our flashbang taped to its back:
+# a shrunken copy of the flashbang model itself, so the two always match.
+def tex_crowbar_red():
+    im = tex_metal((186, 28, 32)); px = im.load()
+    for x, y in ((3, 6), (11, 9), (6, 13), (13, 3)):   # a few chips in the paint
+        px[x, y] = (150, 150, 158, 255)
+    return im
+def tex_reticle():
+    """The sight's glass: a faint blue-green tint with a red dot, see-through around it."""
+    im = Image.new("RGBA", (16, 16), (150, 210, 200, 70)); px = im.load()
+    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)): px[x, y] = (255, 40, 40, 255)
+    for x in range(16): px[x, 0] = px[x, 15] = (150, 210, 200, 130)
+    return im
+def tex_lens():
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, 15, 15), fill=(40, 40, 44, 255)); d.ellipse((2, 2, 13, 13), fill=(255, 248, 214, 255))
+    d.ellipse((4, 4, 8, 8), fill=(255, 255, 255, 255))
+    return im
+CROWBAR_TEX = {"red": tex_crowbar_red(), "steel": tex_metal((150, 154, 162)), "black": tex_metal((30, 30, 34)),
+               "tape": tex_banded((44, 44, 48), 3, 0.8, vertical=False), "reticle": tex_reticle(), "lens": tex_lens(),
+               **{"fb_" + k: v for k, v in GRENADE_TEX.items()}}
+for k, im in CROWBAR_TEX.items(): im.save(path("assets", NS, "textures", "item", "tactical_crowbar", k + ".png"))
+FULL_UV.update({"reticle", "lens", "fb_hole"})
+
+elements = []
+# the bar, with a flattened chisel end at the bottom
+box((7.6, -15.0, 7.4), (8.4, -13.6, 8.6), "steel")                  # chisel tip
+box((7.2, -13.6, 7.1), (8.8, -12.0, 8.9), "red")
+box((7.0, -12.0, 7.0), (9.0, 22.0, 9.0), "red")                     # the bar
+# the hooked claw at the top: leans over, runs across, then curls down to a split tip
+box((7.0, 21.6, 7.05), (9.0, 26.0, 8.95), "red", rot=("z", -22.5, (8, 22, 8)))
+box((9.0, 24.6, 7.0), (13.0, 26.6, 9.0), "red")
+box((12.2, 21.4, 7.05), (14.2, 25.6, 8.95), "red", rot=("z", 22.5, (13.2, 25.6, 8)))
+box((12.4, 19.8, 7.25), (13.4, 21.6, 8.75), "steel", rot=("z", 22.5, (13.2, 25.6, 8)))   # claw tips
+box((13.6, 20.0, 7.25), (14.5, 21.6, 8.75), "steel", rot=("z", 22.5, (13.2, 25.6, 8)))
+# a rail clamped to the bar near the top, a holographic sight on it and a flashlight under the sight
+box((6.6, 14.6, 6.6), (9.4, 15.4, 9.4), "black")                    # clamp rings round the bar
+box((6.6, 19.6, 6.6), (9.4, 20.4, 9.4), "black")
+box((4.6, 14.8, 7.2), (7.0, 20.2, 8.8), "black")                    # rail
+box((2.4, 18.2, 6.8), (4.6, 19.0, 9.2), "black")                    # sight: base
+box((2.0, 19.0, 6.8), (4.6, 21.8, 7.2), "black")                    # hood sides
+box((2.0, 19.0, 8.8), (4.6, 21.8, 9.2), "black")
+box((2.0, 21.8, 6.8), (4.6, 22.3, 9.2), "black")                    # hood top
+box((2.2, 19.05, 7.9), (4.4, 21.75, 8.1), "reticle")                # glass with the red dot
+round_rod(3.5, 8.0, 2.2, 12.0, 16.8, "black")                        # flashlight body
+round_rod(3.5, 8.0, 2.9, 16.8, 17.9, "black", {"up": "lens"})        # its head, the lens facing up the bar
+box((4.4, 13.0, 7.6), (4.7, 16.4, 8.4), "black")                    # flashlight clamp to the rail
+# the flashbang, shrunk and taped to the back of the bar
+FB_SCALE, FB_AT = 0.45, (8.0, 3.0, 11.2)          # its bottom-centre sits here
+def place(v):
+    return [round(FB_AT[0] + (v[0] - 8) * FB_SCALE, 3), round(FB_AT[1] + v[1] * FB_SCALE, 3), round(FB_AT[2] + (v[2] - 8) * FB_SCALE, 3)]
+for e in GRENADE:
+    ne = {"from": place(e["from"]), "to": place(e["to"]),
+          "faces": {f: {"uv": d["uv"], "texture": "#fb_" + d["texture"][1:]} for f, d in e["faces"].items()}}
+    if "rotation" in e:
+        r = e["rotation"]; ne["rotation"] = {"axis": r["axis"], "angle": r["angle"], "origin": place(r["origin"])}
+    elements.append(ne)
+for y0 in (4.4, 8.6):                                                # two bands of tape round bar and flashbang
+    box((6.8, y0, 6.8), (9.2, y0 + 0.7, 6.95), "tape")               # front of the bar
+    box((6.25, y0, 6.95), (6.4, y0 + 0.7, 12.75), "tape")            # sides
+    box((9.6, y0, 6.95), (9.75, y0 + 0.7, 12.75), "tape")
+    box((6.25, y0, 12.75), (9.75, y0 + 0.7, 12.9), "tape")           # round the back of the flashbang
+for e in elements:   # the flashlight lens glows
+    if any(f["texture"] == "#lens" for f in e["faces"].values()): e["light_emission"] = 10
+CROWBAR = elements
+
 # ---------------- maths for preview + auto-centring ----------------
 def rot_axis(v, axis, deg, origin):
     a = math.radians(deg); c, s = math.cos(a), math.sin(a)
@@ -886,6 +954,17 @@ GOO_GRENADE_DISPLAY = {
     "firstperson_righthand": centred(GOO_GRENADE, (0, -90, 0), 0.6, (2, 2, 0)),
     "firstperson_lefthand":  centred(GOO_GRENADE, (0, 90, 0), 0.6, (2, 2, 0)),
 }
+# Held like a sword, the same way as the bat below
+CROWBAR_DISPLAY = {
+    "gui":                   centred(CROWBAR, (0, 0, -45), 0.5),
+    "ground":                centred(CROWBAR, (0, 0, 0), 0.34),
+    "fixed":                 centred(CROWBAR, (0, 0, -45), 0.54),
+    "head":                  centred(CROWBAR, (0, 180, 0), 0.55, (0, 10, 0)),
+    "thirdperson_righthand": {"rotation": [0, -90, 10], "translation": [0, 8.5, 0.5], "scale": [0.55] * 3},
+    "thirdperson_lefthand":  {"rotation": [0, 90, -10], "translation": [0, 8.5, 0.5], "scale": [0.55] * 3},
+    "firstperson_righthand": {"rotation": [0, -90, -20], "translation": [1.13, 6.5, 1.13], "scale": [0.48] * 3},
+    "firstperson_lefthand":  {"rotation": [0, 90, 20], "translation": [1.13, 6.5, 1.13], "scale": [0.48] * 3},
+}
 # The bat is held like a sword: these are vanilla's handheld transforms, turned 45 degrees further because the
 # bat model stands upright where a sword sprite runs corner to corner.
 BAT_DISPLAY = {
@@ -922,6 +1001,7 @@ write_item("goo_cannon", GOO, GOO_TEX, GOO_DISPLAY, "steel", GOO_TEX_PATHS, atla
 write_item("radiant_ankh", SWORD, SWORD_TEX, SWORD_DISPLAY, "gold")
 write_item("stun_grenade", GRENADE, GRENADE_TEX, GRENADE_DISPLAY, "red")
 write_item("goo_grenade", GOO_GRENADE, GOO_GRENADE_TEX, GOO_GRENADE_DISPLAY, "glass", GOO_GRENADE_TEX_PATHS, atlas="block")
+write_item("tactical_crowbar", CROWBAR, CROWBAR_TEX, CROWBAR_DISPLAY, "red")
 # pack.mcmeta: resource pack format 88 = Minecraft 26.2
 wjson(path("pack.mcmeta"), {"pack": {"description": "HandCannon weapons", "min_format": [88, 0], "max_format": [99, 0]}})
 
@@ -988,6 +1068,7 @@ rows = [[render(GUN, TEX, -90, 0), render(GUN, TEX, -130, 18), render(GUN, TEX, 
         [render(SWORD, SWORD_TEX, 0, 0, -90), render(SWORD, SWORD_TEX, 30, 20, -90), render(SWORD, SWORD_TEX, 0, 0, 0), render(SWORD, SWORD_TEX, 0, 0, -45)],
         [render(GRENADE, GRENADE_TEX, 0, 0, 0), render(GRENADE, GRENADE_TEX, 35, 15, 0), render(GRENADE, GRENADE_TEX, -90, 0, 0), render(GRENADE, GRENADE_TEX, 120, 15, 0)],
         [render(GOO_GRENADE, GOO_GRENADE_PREVIEW_TEX, 0, 0, 0), render(GOO_GRENADE, GOO_GRENADE_PREVIEW_TEX, 35, 20, 0), render(GOO_GRENADE, GOO_GRENADE_PREVIEW_TEX, -90, 0, 0), render(GOO_GRENADE, GOO_GRENADE_PREVIEW_TEX, 120, 20, 0)],
+        [render(CROWBAR, CROWBAR_TEX, 0, 0, 0), render(CROWBAR, CROWBAR_TEX, 40, 15, 0), render(CROWBAR, CROWBAR_TEX, 90, 0, 0), render(CROWBAR, CROWBAR_TEX, 180, 10, 0)],
         [render(BAT, BAT_TEX, 0, 0, -90), render(BAT, BAT_TEX, 30, 20, -90), render(BAT, BAT_TEX, 0, 90), render(BAT, BAT_TEX, 0, 0, -45)]]
 pv = Image.new("RGBA", (420 * 4, 420 * len(rows)))
 for r, row in enumerate(rows):

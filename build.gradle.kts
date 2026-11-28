@@ -1,6 +1,6 @@
 plugins { java }
 group = "dev.handcannon"
-version = "0.13.0"
+version = "0.14.0"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
